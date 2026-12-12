@@ -4,7 +4,7 @@
 
 检查室、采血窗口和诊室里，医护人员常需要反复解释同样的动作与流程。这个小网页把常用短句按场景排好：点一句，设备就播报，同时用大字展示。希望减少重复口述的负担，把精力留给真正需要倾听和解释的时刻。
 
-**直接使用：** 在线地址发布后补充。也可以下载 `index.html`，用支持中文语音的浏览器打开。无需注册、安装或上传患者信息。手机和电脑均可使用。
+**直接使用：** [打开科室播报](https://kaiyue-zhang.github.io/keshi-bobao/)。也可以下载仓库 ZIP，解压后用支持中文语音的浏览器打开 `index.html`（`app.js` 需放在同一目录）。无需注册、安装或上传患者信息。手机和电脑均可使用。
 
 ## 怎样用
 
@@ -36,7 +36,7 @@
 
 A small, free tool for clinical staff who repeat the same instructions throughout the day. Pick a phrase by setting, tap once to speak it aloud, and show the words in large type. The aim is to leave more time for listening and individual conversations.
 
-**Use:** Open the published link when available, or download `index.html` and open it in a browser with Chinese speech support. No account, installation, or patient information is required.
+**Use:** Open [the live tool](https://kaiyue-zhang.github.io/keshi-bobao/), or download the repository ZIP, extract it, and open `index.html` with `app.js` beside it in a browser with Chinese speech support. No account, installation, or patient information is required.
 
 Choose a setting, tap a phrase, adjust speech speed or text size, and edit phrases locally. Custom phrases and preferences stay in this browser; clearing browser data may erase them. Do not enter patient identifiers. Speech quality and offline support depend on the device.
 
