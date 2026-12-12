@@ -12,7 +12,6 @@
 <meta name="apple-mobile-web-app-title" content="科室播报">
 <meta name="format-detection" content="telephone=no">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700&display=swap">
 <style>
   /* 布局：顶部科室选单 + 短语卡片网格 + 底部固定的「大字舞台 + 播报控制」 */
   :root{
@@ -42,7 +41,7 @@
   }
   body{
     background:var(--bg); color:var(--fg);
-    font:15px/1.75 'Noto Sans SC', -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font:15px/1.75 -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
     padding-left:max(16px, env(safe-area-inset-left, 0px));
     padding-right:max(16px, env(safe-area-inset-right, 0px));
     padding-top:8px;
@@ -56,7 +55,7 @@
   /* 顶栏 */
   header.top{ position:sticky; top:env(safe-area-inset-top, 0px); z-index:10; background:var(--bg); padding-block:6px 10px }
   .row1{ display:flex; align-items:center; gap:12px; flex-wrap:wrap }
-  .brand{ font-family:'Noto Serif SC','Songti SC',serif; font-size:21px; font-weight:700; margin-right:auto }
+  .brand{ font-family:'Songti SC',serif; font-size:21px; font-weight:700; margin-right:auto }
   .switch{ display:inline-flex; align-items:center; gap:7px; font-size:13px; color:var(--muted); cursor:pointer }
   .switch input{ width:18px; height:18px; accent-color:var(--accent); margin:0 }
   .btn{ font:inherit; font-size:14px; font-weight:500; border-radius:10px; padding:7px 14px; cursor:pointer; border:1px solid var(--line); background:var(--surface); color:var(--fg) }
@@ -95,21 +94,21 @@
 
   /* 短语卡 */
   .phrases{ display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px; margin-top:12px }
-  button.phrase{
+  .phrase{
     display:flex; flex-direction:column; gap:8px; align-items:flex-start; text-align:left;
     background:var(--surface); border:1px solid var(--line); border-radius:12px;
     padding:12px 14px 13px; min-height:64px; cursor:pointer; font:inherit; color:inherit;
     position:relative; transition:border-color .15s, background .15s; min-width:0;
   }
-  button.phrase:hover{ border-color:var(--accent) }
-  button.phrase.playing{ background:var(--accent-soft); border-color:var(--accent) }
+  .phrase:hover{ border-color:var(--accent) }
+  .phrase.playing{ background:var(--accent-soft); border-color:var(--accent) }
   .ptags{ display:flex; gap:6px; align-items:center }
   .tag{ font-size:11px; letter-spacing:.08em; color:var(--accent); border:1px solid var(--accent-line); padding:0 8px; border-radius:99px }
   .slow{ font-size:11px; padding:0 7px; border-radius:99px; background:var(--warn-soft); color:var(--warn) }
   .ptext{ font-size:15px; font-weight:500; line-height:1.6 }
   body.elder .ptext{ font-size:16.5px }
   .eq{ position:absolute; top:13px; right:13px; display:none; align-items:flex-end; gap:2px; height:12px }
-  button.phrase.playing .eq{ display:flex }
+  .phrase.playing .eq{ display:flex }
   .eq i{ width:3px; height:12px; background:var(--accent); border-radius:2px; animation:eq .9s infinite ease-in-out }
   .eq i:nth-child(2){ animation-delay:.2s } .eq i:nth-child(3){ animation-delay:.4s }
   @keyframes eq{ 0%,100%{ transform:scaleY(.3) } 50%{ transform:scaleY(1) } }
@@ -118,7 +117,7 @@
   /* 管理模式的小工具 */
   .tools{ display:none; gap:6px; margin-top:2px }
   body.manage .tools{ display:flex }
-  body.manage button.phrase{ cursor:default }
+  body.manage .phrase{ cursor:default }
   .tools button{ font:inherit; font-size:12px; line-height:1; padding:5px 9px; border-radius:7px; border:1px solid var(--line); background:var(--bg); color:var(--muted); cursor:pointer }
   .tools button:hover{ border-color:var(--accent); color:var(--accent) }
   .tools button.del:hover, .tools button.del.arm{ border-color:var(--danger); color:var(--danger) }
@@ -168,19 +167,6 @@
       <div class="brand">科室播报</div>
       <label class="switch"><input type="checkbox" id="elderToggle">老人模式</label>
       <button type="button" class="btn" id="manageBtn">管理</button>
-    </div>
-    <div class="callrow">
-      <label for="callName">称呼</label>
-      <input id="callName" type="text" placeholder="填姓即可，如：张" maxlength="12" autocomplete="off">
-      <select id="callTitle">
-        <option value="">不加称呼</option>
-        <option value="爷爷">爷爷</option>
-        <option value="奶奶">奶奶</option>
-        <option value="先生">先生</option>
-        <option value="女士">女士</option>
-        <option value="小朋友">小朋友</option>
-      </select>
-      <button type="button" class="btn" id="nextBtn">下一位</button>
     </div>
     <nav class="chips" id="chips"></nav>
     <div class="persist-warn" id="persistWarn" hidden>此浏览器无法保存修改（可能是无痕模式），本次改动刷新后会恢复预设。</div>
@@ -235,405 +221,7 @@
   </div>
 </div>
 
-<script>
-(function(){
-  'use strict';
-  var TAGS = ['准备','配合','结束','须知','问询','引导','问诊'];
-
-  function P(t, s, slow){ return { t:t, s:s, slow:!!slow } }
-
-  var PRESETS = [
-    { id:'ask', name:'常规问诊', note:'问诊不只是播——听老人回答完，再点下一句。', cards:[
-      P('问诊','您哪里不舒服？先慢慢说', true),
-      P('问诊','这个情况有多长时间了？', true),
-      P('问诊','是一直疼，还是一阵一阵地疼？'),
-      P('问询','有没有发烧、咳嗽、拉肚子？'),
-      P('问询','以前有没有过这个毛病？'),
-      P('问询','有没有高血压、糖尿病、心脏病？', true),
-      P('问询','以前做过什么手术吗？'),
-      P('问询','对什么药物过敏吗？'),
-      P('问询','现在都在吃哪些药？'),
-      P('问询','抽烟、喝酒吗？'),
-      P('问诊','大小便正常吗？'),
-      P('问诊','胃口怎么样？晚上睡得好吗？'),
-      P('引导','慢慢说，不着急，想到哪儿说到哪儿', true),
-      P('须知','我先给您开检查，做完拿回来给我看')
-    ]},
-    { id:'all', name:'通用', note:'换哪个科室都用得上的兜底话。', cards:[
-      P('引导','您慢点儿走，不着急，小心脚下', true),
-      P('引导','家属进来一位陪着，其他人在门口等'),
-      P('问询','您能听清我说话吗？听不清我再给您说一遍', true),
-      P('须知','报告出来以后，拿给您的主管医生看'),
-      P('须知','叫到名字请答应一声，再进来')
-    ]},
-    { id:'ecg', name:'心电图', note:'按检查流程从上往下排序，一位患者从头点到尾。', cards:[
-      P('准备','手机、钥匙从口袋里拿出来，放在枕头旁边'),
-      P('准备','把外套脱了，上衣撩起来，平躺在检查床上', true),
-      P('准备','两条裤腿卷上去，把脚踝露出来'),
-      P('配合','现在要贴电极片了，导电胶有点凉，忍一下就好', true),
-      P('配合','躺好别动，全身放松，正常呼吸，不要说话', true),
-      P('结束','好了，可以起来了，我把电极片取下来'),
-      P('结束','身上剩下的胶用纸擦一下就干净了'),
-      P('须知','报告十分钟左右出，请在门口坐着，等叫名字', true)
-    ]},
-    { id:'holter', name:'动态心电图', note:'佩戴交代，一句没听清第二天就得返工。', cards:[
-      P('须知','这个盒子要背满二十四小时，除了洗澡都不能摘', true),
-      P('须知','电极片松了、掉了，不要自己动它，明天过来我们处理', true),
-      P('须知','日常活动都可以，先别做剧烈运动'),
-      P('须知','明天这个时间，把机器拿回来拆')
-    ]},
-    { id:'blood', name:'静脉采血', note:'窗口高频，语速快、音量大是常态。', cards:[
-      P('准备','袖子卷起来，胳膊放平，手握拳'),
-      P('配合','扎针有点疼，胳膊别动'),
-      P('配合','好了，松拳'),
-      P('结束','棉签按住针眼五分钟，别揉', true),
-      P('须知','针眼四个小时内别沾水'),
-      P('须知','空腹抽血的，抽完就可以吃饭喝水了')
-    ]},
-    { id:'us', name:'B超彩超', note:'指令最多：吸气、憋住、侧身，节奏跟机器走。', cards:[
-      P('须知','这是要憋尿的检查，先去喝水，憋到有尿意再回来', true),
-      P('准备','把肚子露出来，涂的耦合剂是凉的，别紧张'),
-      P('配合','深吸一口气，肚子鼓起来，憋住别动'),
-      P('配合','好，可以正常呼吸了'),
-      P('配合','朝我这边侧躺，腿蜷起来'),
-      P('结束','做完把肚子上的胶用纸擦干净，纸扔这边')
-    ]},
-    { id:'xray', name:'放射DR·CT', note:'摘金属加屏气口令，一句没听清就要重拍。', cards:[
-      P('问询','有没有怀孕，或者可能怀孕？有的话提前告诉我', true),
-      P('准备','项链、手机、钥匙、腰带，金属的都摘下来放篮子里'),
-      P('准备','文胸带钢圈的要脱掉，更衣室在那边，有罩衫'),
-      P('准备','站到检查板前面，胸口贴紧板子'),
-      P('配合','吸一口气——憋住，不要动'),
-      P('配合','好，呼吸吧'),
-      P('须知','片子大概半小时出，在门口自助机刷条码打印')
-    ]},
-    { id:'mri', name:'磁共振', note:'安全筛查的话最不能说漏，也最值得慢速重复。', cards:[
-      P('问询','体内有没有起搏器、钢板、支架、假牙？做过手术要告诉我们', true),
-      P('须知','手机、钥匙、银行卡、助听器，所有金属和电子产品都不能带进去', true),
-      P('准备','机器声音很大，先给您戴上耳塞'),
-      P('配合','躺好进去以后完全不能动，大概二十分钟', true),
-      P('须知','有不舒服就捏手里这个气囊，我们在外面看得见您')
-    ]},
-    { id:'endo', name:'胃镜', note:'麻药含服和体位交代，直接影响检查顺利程度。', cards:[
-      P('准备','这瓶药是咽喉麻药，含一分钟左右再咽，喉咙发麻是正常的', true),
-      P('准备','左侧躺好，咬住这个牙垫，用手扶住'),
-      P('配合','口水让它自己流出来，不要往下咽'),
-      P('须知','检查完一小时后再喝水，麻劲过了再吃东西', true)
-    ]},
-    { id:'eye', name:'眼科', note:'仪器对位口令加散瞳后的安全交代。', cards:[
-      P('准备','下巴放到托上，额头贴紧上面的横杆'),
-      P('配合','眼睛睁大，跟着我的灯光看，别眨'),
-      P('须知','散瞳药水滴完闭眼歇一会儿，看东西发花是正常的', true),
-      P('须知','散瞳要四到六小时才恢复，期间别开车、别骑电动车', true)
-    ]},
-    { id:'dental', name:'口腔', note:'嘴里有器械说不了话，全靠短口令。', cards:[
-      P('配合','嘴张大，头往后仰一点'),
-      P('配合','头往左边转一点'),
-      P('配合','头往右边转一点'),
-      P('配合','漱口水含着漱一漱，吐到杯子里'),
-      P('配合','要打麻药了，会有点胀，别躲')
-    ]},
-    { id:'iv', name:'输液注射', note:'人流快、噪声大，交代要短。', cards:[
-      P('引导','叫到名字再过来，找空位坐'),
-      P('须知','滴速已经调好，不要自己动那个调节轮', true),
-      P('须知','扎针的地方要是胀、疼，随时叫我们'),
-      P('结束','拔针后棉签按五分钟再走')
-    ]}
-  ];
-
-  /* ---------- 状态与持久化 ---------- */
-  var LS_KEY = 'keshi-bobao-v1';
-  var canPersist = true;
-  var state = null;
-
-  function defaults(){
-    return { v:1, packs:JSON.parse(JSON.stringify(PRESETS)), settings:{ rate:0.85, elder:false, dept:'ecg' } };
-  }
-  function load(){
-    try{
-      var raw = localStorage.getItem(LS_KEY);
-      if(!raw) return null;
-      var s = JSON.parse(raw);
-      if(!s || s.v !== 1 || !Array.isArray(s.packs) || !s.packs.length) return null;
-      return s;
-    }catch(e){ canPersist = false; return null }
-  }
-  function save(){
-    if(!canPersist) return;
-    try{ localStorage.setItem(LS_KEY, JSON.stringify(state)) }catch(e){ canPersist = false; showPersistWarn() }
-  }
-  function showPersistWarn(){ var w = document.getElementById('persistWarn'); if(w) w.hidden = false }
-
-  state = load();
-  if(!state){ state = defaults(); try{ localStorage.setItem(LS_KEY, JSON.stringify(state)) }catch(e){ canPersist = false; showPersistWarn() } }
-  else { try{ localStorage.setItem(LS_KEY, JSON.stringify(state)) }catch(e){ canPersist = false; showPersistWarn() } }
-
-  delete state.settings.callName; delete state.settings.callTitle; save();
-  function curPack(){ for(var i=0;i<state.packs.length;i++){ if(state.packs[i].id === state.settings.dept) return state.packs[i] } return state.packs[0] }
-
-  /* ---------- 语音 ---------- */
-  var synth = null;
-  try{ synth = window.speechSynthesis || null }catch(e){}
-  var rate = (typeof state.settings.rate === 'number') ? state.settings.rate : 0.85;
-  var lastSpoken = null, activeBtn = null, speechToken = 0;
-  var statusEl = document.getElementById('ttsStatus');
-  var stage = document.getElementById('stage');
-  var stageText = document.getElementById('stageText');
-  var stageTag = document.getElementById('stageTag');
-  var stageDept = document.getElementById('stageDept');
-
-  function setStatus(t){ if(statusEl) statusEl.textContent = t }
-  function zhVoices(){ if(!synth) return []; try{ return synth.getVoices().filter(function(v){ return /^zh/i.test(v.lang) }) }catch(e){ return [] } }
-  function refreshStatus(){
-    if(!synth){ setStatus('当前浏览器不支持语音合成'); return }
-    var n = zhVoices().length;
-    setStatus(n ? '语音已就绪，检测到 ' + n + ' 个中文语音' : '暂未检测到中文语音，将使用系统默认语音朗读');
-  }
-  if(synth){ refreshStatus(); if(typeof synth.onvoiceschanged !== 'undefined') synth.onvoiceschanged = refreshStatus; setTimeout(refreshStatus, 600) }
-  else refreshStatus();
-
-  function clearActive(){ if(activeBtn){ activeBtn.classList.remove('playing'); activeBtn = null } }
-  var callName = document.getElementById('callName');
-  var callTitle = document.getElementById('callTitle');
-  function callPrefix(){ return callName.value.trim() + callTitle.value }
-  function speak(card, deptName, btn){
-    lastSpoken = { card:card, deptName:deptName };
-    var pre = callPrefix();
-    var full = (pre ? pre + '，' : '') + card.s;
-    stageText.textContent = '';
-    if(pre){ var w = document.createElement('span'); w.className = 'who'; w.textContent = pre + '，'; stageText.appendChild(w) }
-    stageText.appendChild(document.createTextNode(card.s));
-    stageTag.hidden = false; stageTag.textContent = card.t;
-    stageDept.textContent = deptName || '';
-    stage.classList.remove('done'); stage.classList.add('playing');
-    if(!synth){ setStatus('当前浏览器不支持语音合成'); return }
-    var token = ++speechToken;
-    try{ synth.cancel() }catch(e){}
-    clearActive();
-    var u = new SpeechSynthesisUtterance(full);
-    u.lang = 'zh-CN'; u.rate = rate; u.pitch = 1;
-    var vs = zhVoices();
-    if(vs.length){
-      u.voice = vs[0];
-      for(var i=0;i<vs.length;i++){ if(/[-_]CN/i.test(vs[i].lang)){ u.voice = vs[i]; break } }
-    }
-    if(btn){ activeBtn = btn; btn.classList.add('playing') }
-    u.onend = function(){ if(token !== speechToken) return; clearActive(); stage.classList.remove('playing'); stage.classList.add('done') };
-    u.onerror = u.onend;
-    try{ synth.speak(u) }catch(e){ clearActive(); stage.classList.remove('playing'); setStatus('播放失败，再点一次试试') }
-  }
-
-  /* ---------- 渲染 ---------- */
-  var chipsEl = document.getElementById('chips');
-  var gridEl = document.getElementById('grid');
-  var dnoteEl = document.getElementById('dnote');
-  var manageBtn = document.getElementById('manageBtn');
-  var resetRow = document.getElementById('resetRow');
-  var resetBtn = document.getElementById('resetBtn');
-  var form = document.getElementById('form');
-  var fDept = document.getElementById('fDept');
-  var fTag = document.getElementById('fTag');
-  var fText = document.getElementById('fText');
-  var fSlow = document.getElementById('fSlow');
-  var editing = null; /* { packId, index } */
-
-  function renderChips(){
-    chipsEl.textContent = '';
-    state.packs.forEach(function(p){
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = p.id === state.settings.dept ? 'on' : '';
-      b.appendChild(document.createTextNode(p.name));
-      var n = document.createElement('span'); n.className = 'n'; n.textContent = p.cards.length;
-      b.appendChild(n);
-      b.addEventListener('click', function(){
-        state.settings.dept = p.id; save(); renderAll();
-      });
-      chipsEl.appendChild(b);
-    });
-  }
-
-  function renderDeptNote(){
-    var p = curPack();
-    dnoteEl.textContent = p.note || '';
-  }
-
-  function mkCard(card, pack, idx){
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'phrase'; b.dataset.idx = idx;
-    var tags = document.createElement('span'); tags.className = 'ptags';
-    var tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = card.t;
-    tags.appendChild(tg);
-    if(card.slow){ var sl = document.createElement('span'); sl.className = 'slow'; sl.textContent = '慢'; tags.appendChild(sl) }
-    b.appendChild(tags);
-    var tx = document.createElement('span'); tx.className = 'ptext'; tx.textContent = card.s;
-    b.appendChild(tx);
-    var eq = document.createElement('span'); eq.className = 'eq'; eq.setAttribute('aria-hidden','true');
-    eq.innerHTML = '<i></i><i></i><i></i>';
-    b.appendChild(eq);
-
-    b.addEventListener('click', function(){
-      if(document.body.classList.contains('manage')){ openEdit(pack.id, idx); return }
-      speak(card, pack.name, b);
-    });
-
-    var tools = document.createElement('span'); tools.className = 'tools';
-    [['✎','编辑',function(){ openEdit(pack.id, idx) }],
-     ['↑','上移',function(){ if(idx>0){ var c=pack.cards; var t=c[idx-1]; c[idx-1]=c[idx]; c[idx]=t; save(); renderGrid() } }],
-     ['↓','下移',function(){ if(idx<pack.cards.length-1){ var c=pack.cards; var t=c[idx+1]; c[idx+1]=c[idx]; c[idx]=t; save(); renderGrid() } }],
-     ['✕','删除',function(){
-        if(this.dataset.arm){ pack.cards.splice(idx,1); save(); renderAll(); return }
-        this.dataset.arm = '1'; this.textContent = '确认删'; this.classList.add('arm');
-        var self = this; setTimeout(function(){ delete self.dataset.arm; self.textContent = '✕'; self.classList.remove('arm') }, 2600);
-      }]].forEach(function(t){
-      var tb = document.createElement('button');
-      tb.type = 'button'; tb.textContent = t[0]; tb.title = t[1];
-      if(t[1] === '删除') tb.className = 'del';
-      tb.addEventListener('click', function(ev){ ev.stopPropagation(); t[2].call(tb) });
-      tools.appendChild(tb);
-    });
-    b.appendChild(tools);
-    return b;
-  }
-
-  function renderGrid(){
-    gridEl.textContent = '';
-    var p = curPack();
-    p.cards.forEach(function(card, i){ gridEl.appendChild(mkCard(card, p, i)) });
-
-    var add = document.createElement('button');
-    add.type = 'button'; add.className = 'addcard'; add.textContent = '＋ 添加一句话';
-    add.addEventListener('click', function(){ openAdd() });
-    gridEl.appendChild(add);
-  }
-
-  function renderAll(){
-    renderChips(); renderDeptNote(); renderGrid();
-    resetRow.hidden = !document.body.classList.contains('manage');
-  }
-
-  /* ---------- 表单 ---------- */
-  function fillFormSelects(){
-    fDept.textContent = '';
-    state.packs.forEach(function(p){ var o = document.createElement('option'); o.value = p.id; o.textContent = p.name; fDept.appendChild(o) });
-    fTag.textContent = '';
-    TAGS.forEach(function(t){ var o = document.createElement('option'); o.value = t; o.textContent = t; fTag.appendChild(o) });
-  }
-  function openAdd(){
-    editing = null;
-    fDept.value = state.settings.dept;
-    fTag.value = '准备'; fText.value = ''; fSlow.checked = false;
-    form.hidden = false; fText.focus();
-  }
-  function openEdit(packId, idx){
-    var pack = null;
-    state.packs.forEach(function(p){ if(p.id === packId) pack = p });
-    if(!pack || !pack.cards[idx]) return;
-    editing = { packId:packId, index:idx };
-    fDept.value = packId;
-    fTag.value = TAGS.indexOf(pack.cards[idx].t) >= 0 ? pack.cards[idx].t : '准备';
-    fText.value = pack.cards[idx].s;
-    fSlow.checked = !!pack.cards[idx].slow;
-    form.hidden = false; fText.focus();
-  }
-  document.getElementById('fSave').addEventListener('click', function(){
-    var txt = fText.value.trim();
-    if(!txt){ fText.focus(); return }
-    var packId = fDept.value;
-    var card = { t:fTag.value, s:txt, slow:fSlow.checked };
-    if(editing){
-      state.packs.forEach(function(p){
-        if(p.id === editing.packId) p.cards[editing.index] = card;
-      });
-    } else {
-      state.packs.forEach(function(p){ if(p.id === packId) p.cards.push(card) });
-    }
-    save();
-    form.hidden = true; editing = null;
-    state.settings.dept = packId;
-    renderAll();
-  });
-  document.getElementById('fCancel').addEventListener('click', function(){ form.hidden = true; editing = null });
-
-  /* ---------- 顶栏控制 ---------- */
-
-
-  callName.addEventListener('input', function(){  });
-  callTitle.addEventListener('change', function(){  });
-  document.getElementById('nextBtn').addEventListener('click', function(){
-    callName.value = ''; callTitle.value = ''; callName.focus();
-  });
-
-  var elderToggle = document.getElementById('elderToggle');
-  elderToggle.checked = !!state.settings.elder;
-  if(state.settings.elder) document.body.classList.add('elder');
-  elderToggle.addEventListener('change', function(){
-    state.settings.elder = elderToggle.checked;
-    document.body.classList.toggle('elder', elderToggle.checked);
-    if(elderToggle.checked){ rate = 0.7 } else if(Math.abs(rate-0.7) < 0.01){ rate = 0.85 }
-    state.settings.rate = rate;
-    rateEl.value = rate; showRate();
-    save();
-  });
-
-  manageBtn.addEventListener('click', function(){
-    var on = document.body.classList.toggle('manage');
-    manageBtn.classList.toggle('on', on);
-    manageBtn.textContent = on ? '完成' : '管理';
-    if(!on) form.hidden = true;
-    resetRow.hidden = !on;
-  });
-
-  var resetArmed = false;
-  resetBtn.addEventListener('click', function(){
-    if(!resetArmed){
-      resetArmed = true; resetBtn.textContent = '确认恢复预设？';
-      setTimeout(function(){ resetArmed = false; resetBtn.textContent = '恢复全部预设' }, 3000);
-      return;
-    }
-    state = defaults(); save();
-    callName.value = ''; callTitle.value = '';
-    rate = 0.85; rateEl.value = rate; showRate();
-    elderToggle.checked = false; document.body.classList.remove('elder');
-    renderAll();
-  });
-
-  /* ---------- 底部控制条 ---------- */
-  var rateEl = document.getElementById('rate');
-  var rateVal = document.getElementById('rateVal');
-  function showRate(){ rateVal.textContent = rate.toFixed(2).replace(/0$/, '') + '×' }
-  rateEl.value = rate; showRate();
-  rateEl.addEventListener('input', function(){
-    rate = parseFloat(rateEl.value);
-    state.settings.rate = rate; save(); showRate();
-  });
-  document.getElementById('replay').addEventListener('click', function(){
-    if(lastSpoken) speak(lastSpoken.card, lastSpoken.deptName, null);
-  });
-  document.getElementById('stopBtn').addEventListener('click', function(){
-    speechToken++;
-    if(synth){ try{ synth.cancel() }catch(e){} }
-    clearActive(); stage.classList.remove('playing'); stage.classList.add('done');
-  });
-
-  /* ---------- 屏幕常亮（可用则开启，失败静默） ---------- */
-  var wl = null;
-  function wake(){
-    try{
-      if(navigator.wakeLock && document.visibilityState === 'visible' && !wl){
-        navigator.wakeLock.request('screen').then(function(l){
-          wl = l; l.addEventListener('release', function(){ wl = null });
-        }).catch(function(){});
-      }
-    }catch(e){}
-  }
-  document.addEventListener('click', wake);
-  document.addEventListener('visibilitychange', wake);
-
-  fillFormSelects();
-  renderAll();
-})();
-</script>
+<script src="./app.js"></script>
 
 </body>
 </html>

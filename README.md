@@ -1,31 +1,45 @@
 # 科室播报
 
-一个给医护人员使用的中文短语播报网页：选科室、点一句话，页面大字展示并调用设备自带语音朗读。目标是减少检查室和窗口反复说相同流程用语的负担，同时让患者看清、听清。
+让重复说过很多遍的话，一点就能清楚地说给患者听。
 
-## 快速使用
+检查室、采血窗口和诊室里，医护人员常需要反复解释同样的动作与流程。这个小网页把常用短句按场景排好：点一句，设备就播报，同时用大字展示。希望减少重复口述的负担，把精力留给真正需要倾听和解释的时刻。
 
-直接用现代浏览器打开 `index.html`，或把这个静态文件部署到 HTTPS 网站。选择科室后点短语；可填写当次患者称呼、调节语速、重复或停止播放。管理模式可编辑、排序、删除短语。修改保存在当前浏览器的 `localStorage`；患者称呼不保存，刷新即清空。
+**直接使用：** 在线地址发布后补充。也可以下载 `index.html`，用支持中文语音的浏览器打开。无需注册、安装或上传患者信息。手机和电脑均可使用。
 
-手机浏览器的中文语音和屏幕常亮能力因系统而异；首次播放通常需要点击，设备需安装中文语音。页面没有服务端、账号或 AI 接口；Google Fonts 字体为可选外部资源，离线时使用系统字体。
+## 怎样用
 
-## 适用范围
+1. 选一个场景，点选需要播报的短句。
+2. 根据需要调整语速、切换大字模式，或点“再说一遍”。
+3. 点“管理”修改短句、排序、删除；改动只保存在当前设备的浏览器里。
 
-预设短语是演示内容，**并非临床操作规范**。科室使用前应由医护人员逐条核对，尤其是检查禁忌、设备佩戴、术后饮食、针眼护理、报告时间等，按本机构流程修改。播报不能代替患者确认、知情沟通及个体化医嘱。避免在公共场所播报可识别患者的姓名或敏感信息。
+**使用前请先核对短句。** 预设文字是演示，不是医疗规范或完整安全清单。检查禁忌、准备要求、时间、用药及护理交代应由所在科室按本机构流程核对。播报不能代替患者确认、知情沟通和个体化医嘱。
 
-## 本地预览
+## 隐私与边界
 
-```bash
-python3 -m http.server 8000
-```
+本工具不要求姓名、病历、联系方式；不设账号和服务端，也不上传短句。自定义内容和设置存在当前浏览器，清理浏览器数据后可能丢失。不要在自定义短句中填写患者个人信息。页面不加载第三方字体或脚本。浏览器语音的音色、中文支持与离线能力因设备而异。
 
-浏览器访问 `http://localhost:8000`。部署 GitHub Pages 时从仓库根目录发布即可。
+## 参与改进
 
-## 已知限制与后续方向
+欢迎医护人员反馈：哪个场景经常重复解释、目前怎么说、一天大约重复多少次、怎样的工具才真的方便。请勿提交患者姓名、病历、照片或其他个人信息。反馈记录格式见 [需求记录](FEEDBACK.md)。
 
-- 语音由设备浏览器提供，音色、音量与离线能力不一致。
-- 目前没有自定义科室、导入导出或跨设备同步。
-- 适合先找真实科室试用，观察短语查找时间、患者是否听清，以及哪些用语确实需要保留。
+这是一个长期公益工具开发计划的第一个项目：**技术不应该只服务于懂技术的人。** 如果你在其他职业也遇到重复、琐碎但一直没人解决的小麻烦，欢迎提出具体场景。项目不宣称已有临床试用或减负效果。
 
-## 来源
+## 开发与部署
 
-基于项目作者提供的单文件原型整理。公开发布前请确认原型代码和预设文案有权公开，并选定许可证。
+无框架、无构建依赖；用浏览器直接打开 `index.html`，或在目录内运行 `python3 -m http.server 8000` 后访问 `http://localhost:8000`。将文件上传到任何支持静态网页的 HTTPS 服务即可部署。小红书小工具需要单独的兼容包和真机验证。
+
+代码与文字以 [MIT License](LICENSE) 发布。欢迎基于真实反馈改进；医疗短句需要各机构自行审核。
+
+---
+
+# Department Phrase Broadcaster
+
+A small, free tool for clinical staff who repeat the same instructions throughout the day. Pick a phrase by setting, tap once to speak it aloud, and show the words in large type. The aim is to leave more time for listening and individual conversations.
+
+**Use:** Open the published link when available, or download `index.html` and open it in a browser with Chinese speech support. No account, installation, or patient information is required.
+
+Choose a setting, tap a phrase, adjust speech speed or text size, and edit phrases locally. Custom phrases and preferences stay in this browser; clearing browser data may erase them. Do not enter patient identifiers. Speech quality and offline support depend on the device.
+
+**Clinical boundary:** The included phrases are examples, not validated clinical instructions or a complete safety checklist. Staff must review them against local procedures before use. This tool does not replace individual advice, consent, or confirming that a patient understood.
+
+The broader volunteer project builds small tools for people who do not work in technology. Technology should serve them too. Feedback from real users is tracked separately in [FEEDBACK.md](FEEDBACK.md), without patient details. Licensed under [MIT](LICENSE).
